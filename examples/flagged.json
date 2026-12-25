@@ -1,0 +1,10 @@
+{
+  "positive": 10,
+  "negative": 10,
+  "decimals": 2,
+  "reported": {
+    "precision": "0.80",
+    "recall": "0.80",
+    "f1": "0.95"
+  }
+}

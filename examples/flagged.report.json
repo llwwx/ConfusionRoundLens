@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "positive": 10,
+    "negative": 10,
+    "feasible_matrices": 0
+  },
+  "details": {
+    "examples": [],
+    "minimum": {},
+    "maximum": {}
+  }
+}
