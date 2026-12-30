@@ -1,28 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" role="img" xml:lang="en">
-<title>ConfusionRoundLens · Find integer confusion matrices consistent with rounded paper metrics.</title>
-<rect x="0" y="0" width="960" height="280" fill="#0a1426" rx="20" stroke="none"/>
-<defs><pattern id="mesh" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#304565"/></pattern></defs>
-<rect x="528" y="0" width="432" height="280" fill="url(#mesh)" rx="16" stroke="none"/>
-<rect x="38" y="45" width="6" height="6" fill="#ffb889" rx="2" stroke="none"/>
-<rect x="47" y="39" width="6" height="12" fill="#ffb889" rx="2" stroke="none"/>
-<rect x="56" y="33" width="6" height="18" fill="#ffb889" rx="2" stroke="none"/>
-<text x="80" y="50" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="15" font-weight="650" fill="#ffb889" text-anchor="start">CONFUSION  MATRIX</text>
-<text x="36" y="116" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="44.3" font-weight="700" fill="#eff6ff" text-anchor="start">ConfusionRoundLens</text>
-<text x="40" y="157" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="17.9" font-weight="400" fill="#b7c8df" text-anchor="start">Find integer confusion matrices consistent with</text>
-<text x="40" y="182" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="18" font-weight="400" fill="#b7c8df" text-anchor="start">rounded paper metrics.</text>
-<rect x="40" y="220" width="136" height="31" fill="#162a42" rx="15" stroke="#304363"/>
-<text x="108.0" y="241" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="14" font-weight="500" fill="#eff6ff" text-anchor="middle">Python 3.11+</text>
-<rect x="188" y="220" width="109" height="31" fill="#162a42" rx="15" stroke="#304363"/>
-<text x="242.5" y="241" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="14" font-weight="500" fill="#eff6ff" text-anchor="middle">Local CLI</text>
-<rect x="309" y="220" width="65" height="31" fill="#162a42" rx="15" stroke="#304363"/>
-<text x="341.5" y="241" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="14" font-weight="500" fill="#eff6ff" text-anchor="middle">JSON</text>
-<rect x="580" y="31" width="346" height="218" fill="#132239" rx="14" stroke="#304363"/>
-<circle cx="606" cy="60" r="5" fill="#ffb889"/>
-<text x="622" y="65" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="16" font-weight="600" fill="#b7c8df" text-anchor="start">Example comparison</text>
-<rect x="600" y="82" width="305" height="1" fill="#304363" rx="0" stroke="none"/>
-<text x="602" y="115" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="19" font-weight="600" fill="#eff6ff" text-anchor="start">feasible_matrices</text>
-<text x="603" y="163" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="16" font-weight="600" fill="#6de6c4" text-anchor="start">Pass</text>
-<text x="903" y="163" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="22" font-weight="650" fill="#eff6ff" text-anchor="end">1</text>
-<text x="603" y="213" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="16" font-weight="600" fill="#ffbd7d" text-anchor="start">Review</text>
-<text x="903" y="213" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="22" font-weight="650" fill="#eff6ff" text-anchor="end">0</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" role="img" aria-labelledby="title desc" font-family="Arial,'Helvetica Neue','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+<title id="title">ConfusionRoundLens</title>
+<desc id="desc">Check whether rounded binary metrics fit any integer confusion matrix for the reported class counts.</desc>
+<rect x="0" y="0" width="960" height="280" rx="0" fill="#192d3b"/>
+<text x="43" y="54" font-size="16" fill="#9ee1c6" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace" letter-spacing="1.4">BINARY CLASSIFICATION</text>
+<text x="40" y="128" font-size="48.5" fill="#fbf3e4" font-weight="700" font-family="Georgia,'Times New Roman','Songti SC','SimSun',serif">ConfusionRoundLens</text>
+<text x="43" y="180" font-size="26" fill="#fbf3e4" font-weight="500">Can these metrics coexist?</text>
+<text style="white-space:pre" x="45" y="236" font-size="20" fill="#f6ab86" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">1 / 4    →    0.2  or  0.3</text>
+<rect x="633" y="31" width="123" height="107" rx="3" fill="#9ee1c6"/>
+<text x="647" y="56" font-size="16" fill="#192d3b" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">TP</text>
+<text x="704" y="111" font-size="50" fill="#192d3b" font-weight="700" text-anchor="middle" font-family="Georgia,'Times New Roman','Songti SC','SimSun',serif">1</text>
+<rect x="760" y="31" width="123" height="107" rx="3" fill="#f6ab86"/>
+<text x="774" y="56" font-size="16" fill="#192d3b" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">FN</text>
+<text x="831" y="111" font-size="50" fill="#192d3b" font-weight="700" text-anchor="middle" font-family="Georgia,'Times New Roman','Songti SC','SimSun',serif">3</text>
+<rect x="633" y="142" width="123" height="107" rx="3" fill="#f6ab86"/>
+<text x="647" y="167" font-size="16" fill="#192d3b" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">FP</text>
+<text x="704" y="222" font-size="50" fill="#192d3b" font-weight="700" text-anchor="middle" font-family="Georgia,'Times New Roman','Songti SC','SimSun',serif">1</text>
+<rect x="760" y="142" width="123" height="107" rx="3" fill="#9ee1c6"/>
+<text x="774" y="167" font-size="16" fill="#192d3b" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">TN</text>
+<text x="831" y="222" font-size="50" fill="#192d3b" font-weight="700" text-anchor="middle" font-family="Georgia,'Times New Roman','Songti SC','SimSun',serif">3</text>
 </svg>

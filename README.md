@@ -1,16 +1,18 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="ConfusionRoundLens · Find integer confusion matrices consistent with rounded paper metrics." width="100%">
+<img src="assets/banner.svg" alt="ConfusionRoundLens · At one decimal, 1/4 can be 0.2 or 0.3 depending on the tie rule" width="100%">
 
-**Find integer confusion matrices consistent with rounded paper metrics.**
-
-<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
+**Check whether rounded binary metrics fit any integer confusion matrix for the reported class counts.**
 
 **English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/ConfusionRoundLens/actions/workflows/ci.yml)
 
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
+
+Before asking for a correction to a results table, check how its authors rounded ties. **A single decimal place** can change which confusion matrices are possible.
+
+[Open the desktop preview](assets/browser.png)
 
 ## One minute · A different rounding rule changes feasibility
 
@@ -30,13 +32,17 @@ python confusionroundlens.py examples/half_even.json --json
 
 Provide fixed-decimal strings in `reported`. Supported additions are `specificity` (TN / negatives), `npv` (TN / predicted negatives), `iou` (TP / (TP + FP + FN)) and `balanced_accuracy` (the mean of unrounded recall and specificity). Undefined requested rates eliminate a candidate. The rounding mode applies to every reported metric. The enumeration limit remains 250000 matrices.
 
+<img src="assets/demo.svg" alt="half_even.json · ConfusionRoundLens terminal output and exit 0" width="100%">
+
 ## Why ConfusionRoundLens?
 
 - Rounded F1 conflicts with recall.
 - Small supports make some rates impossible.
 - A zero denominator hides an undefined metric.
 
-<img src="assets/concept.svg" alt="Compare clean and flagged examples · feasible_matrices" width="100%">
+<img src="assets/concept.svg" alt="At one decimal, 1/4 can be 0.2 or 0.3 depending on the tie rule" width="100%">
+
+The witness has TP = 1 and FN = 3. With **half-even**, recall `1/4` matches the reported `0.2`. Switch to **half-up** in the demo and the same metric set has no solution.
 
 ## Quick start
 
@@ -57,8 +63,6 @@ The next command intentionally exits with code 1. Inspect the report to see why 
 ```bash
 confusionroundlens examples/flagged.json
 ```
-
-<img src="assets/demo.svg" alt="ConfusionRoundLens terminal output for both fixtures, exit codes 0 and 1" width="100%">
 
 ## How it works
 
@@ -144,6 +148,8 @@ Use `--json` for structured output, `--version` for the installed version and `-
 Use unweighted binary metrics from a single split. Match the original `rounding` convention, either `half_up` (default) or `half_even`. Feasibility alone cannot identify the original observations.
 
 ## Development
+
+<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
 The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
 

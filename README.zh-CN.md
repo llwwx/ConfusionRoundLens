@@ -1,16 +1,18 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" alt="ConfusionRoundLens · 从样本支持数及舍入分类指标反求可行整数混淆矩阵" width="100%">
+<img src="assets/banner.zh-CN.svg" alt="ConfusionRoundLens · 保留一位小数时，四分之一按不同规则可写成 0.2 或 0.3" width="100%">
 
-**从样本支持数及舍入分类指标反求可行整数混淆矩阵**
-
-<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
+**给定正负样本数，核验舍入后的二分类指标是否能由同一张整数混淆矩阵得到。**
 
 [English](README.md) · **简体中文** · [持续集成](https://github.com/llwwx/ConfusionRoundLens/actions/workflows/ci.yml)
 
 [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
 </div>
+
+怀疑结果表有误时，先确认作者遇到正好居中的数值如何舍入。**一位小数**就可能改变可行混淆矩阵的数量。
+
+[查看英文桌面截图](assets/browser.png)
 
 ## 一分钟上手 · 舍入规则会改变可行性
 
@@ -30,13 +32,17 @@ python confusionroundlens.py examples/half_even.json --json
 
 `reported` 中填写固定小数位的字符串。新增 `specificity`（TN / 负样本数）、`npv`（TN / 预测为负的样本数）、`iou`（TP / (TP + FP + FN)）和 `balanced_accuracy`（未舍入的召回率与特异度的平均值）。所要求的任一指标无定义时排除该候选。舍入模式对全部指标生效，枚举上限仍为 250000 个矩阵。
 
+<img src="assets/demo.zh-CN.svg" alt="half_even.json 的终端结果及退出码 0" width="100%">
+
 ## 为什么用 ConfusionRoundLens
 
 - 舍入后的 F1 与召回率矛盾。
 - 样本量太小，部分指标值不可能出现。
 - 零分母导致指标无定义。
 
-<img src="assets/concept.zh-CN.svg" alt="通过与复核样例的字段对照 · feasible_matrices" width="100%">
+<img src="assets/concept.zh-CN.svg" alt="保留一位小数时，四分之一按不同规则可写成 0.2 或 0.3" width="100%">
+
+这张矩阵的 TP 为 1，FN 为 3。**五成双**让召回率 `1/4` 与报告中的 `0.2` 相符。网页切换到**五入**后，同一组指标无解。
 
 ## 快速开始
 
@@ -57,8 +63,6 @@ confusionroundlens examples/clean.json --json
 ```bash
 confusionroundlens examples/flagged.json
 ```
-
-<img src="assets/demo.zh-CN.svg" alt="ConfusionRoundLens 两组示例的终端输出及退出码 0 和 1" width="100%">
 
 ## 工作原理
 
@@ -144,6 +148,8 @@ confusionroundlens [-h] [--version] [--json] input
 仅适用于单次划分、未加权的二分类指标。请让 `rounding` 与原报告一致，选择 `half_up`（默认，逢半进位）或 `half_even`（逢半取偶）。可行解不能证明原始观测记录就是如此。
 
 ## 开发验证
+
+<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
 
 仓库的[工作流](.github/workflows/ci.yml)覆盖 Linux、Windows、macOS 和 Python 3.11、3.12。可在干净的环境中从仓库根目录用 Bash 复核。
 

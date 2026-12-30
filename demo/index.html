@@ -1,5 +1,136 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Confusion Round Lens</title><style>
-:root{font-family:Inter,system-ui,sans-serif;background:#0f1626;color:#eaf1fb;color-scheme:dark}*{box-sizing:border-box}body{margin:0}main{max-width:1200px;margin:auto;padding:32px 24px 50px}.eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:11px;color:#87a8cb}h1{font-size:clamp(30px,4vw,49px);margin:8px 0;letter-spacing:-.04em}header p{color:#afbed0;max-width:720px}section.layout{display:grid;grid-template-columns:400px 1fr;gap:18px;margin-top:28px}.panel{border:1px solid #34465f;border-radius:16px;padding:20px;background:#1a273b;box-shadow:0 8px 28px #080c173c}h2{margin:0 0 12px;font-size:18px}textarea{width:100%;min-height:345px;border-radius:9px;padding:12px;font:13px/1.5 ui-monospace,monospace;background:#0d1728;color:#e2edf9;border:1px solid #415672;resize:vertical;white-space:pre}button{background:#6ddbc9;color:#0c2230;font-weight:700;border:0;border-radius:9px;padding:10px 16px;cursor:pointer;font-size:14px}button.secondary{background:#2c3d55;color:#ecf5ff}button:focus-visible,textarea:focus-visible{outline:2px solid #bfe9ff;outline-offset:2px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pill{display:inline-block;padding:6px 12px;border-radius:99px;background:#153e39;color:#83ead4;font-size:12px;font-weight:bold}.warn{background:#522d27;color:#ffbb9f}.cards{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0}.card{background:#0f1b2d;border:1px solid #30445d;border-radius:10px;padding:12px;min-width:120px;flex:1}.card small{display:block;color:#9cb0c8;font-size:11px;text-transform:uppercase}.card b{font:clamp(16px,1.55vw,22px) ui-monospace,monospace;display:block;margin:6px 0 0}.chart{background:#0e192b;border-radius:12px;padding:12px}.chart svg{width:100%;height:auto;display:block}.out{display:block;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;font:12px/1.5 ui-monospace,monospace;color:#bccde0}footer{margin-top:20px;color:#9bb0c8;font-size:12px}@media(max-width:850px){section.layout{grid-template-columns:1fr}.panel{padding:16px}}</style><main><header><div class="eyebrow">Open source • offline scientific reproducibility</div><h1>Confusion Round Lens</h1><p>Find integer confusion matrices that could produce reported binary-classification metrics. Specify the sample counts and rounding convention.</p></header><section class="layout"><div class="panel"><h2>Input JSON</h2><label for="input" class="eyebrow">Edit locally</label><textarea id="input" spellcheck="false"></textarea><div class="actions"><button id="run">Analyze</button><button id="clean" class="secondary">Clean fixture</button><button id="flagged" class="secondary">Flagged fixture</button><button id="download" class="secondary" disabled>Download JSON</button><button id="half_even" class="secondary">Half-even ties</button></div></div><div class="panel"><h2>Results <span id="status" class="pill" role="status">Ready</span></h2><div class="cards" id="metrics"></div><div id="chart" class="chart"></div><details><summary>Diagnostic JSON</summary><pre class="out" id="output"></pre></details></div></section><footer>Runs entirely in your browser. Synthetic fixtures mirror the Python package. No telemetry, APIs or external packages.</footer></main><script>const fixtures={"clean": {"positive": 10, "negative": 10, "decimals": 2, "reported": {"precision": "0.80", "recall": "0.80", "f1": "0.80", "accuracy": "0.80"}}, "flagged": {"positive": 10, "negative": 10, "decimals": 2, "reported": {"precision": "0.80", "recall": "0.80", "f1": "0.95"}}};
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ConfusionRoundLens</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; font:16px/1.5 "Segoe UI","Microsoft YaHei",system-ui,sans-serif; background:var(--page); color:var(--ink); }
+h1,h2,h3,p,pre { margin:0 }
+main,section,aside,article,div,form,header,footer { min-width:0 }
+h1,h2,h3,code,p,td,th,b,span,summary { overflow-wrap:anywhere }
+button,input,select,textarea { font:inherit; max-width:100%; color:inherit; accent-color:var(--focus) }
+button,summary,select { cursor:pointer }
+button { border:1px solid var(--line); background:none; font-size:.9rem; font-weight:650; padding:.68em 1em; line-height:1.35; border-radius:var(--radius); min-height:40px; }
+button:hover:not(:disabled) { box-shadow:inset 0 0 0 1px currentColor }
+button:disabled { cursor:not-allowed; opacity:.52 }
+button[aria-pressed="true"],#run { color:var(--on); background:var(--focus); border-color:var(--focus) }
+:focus-visible { outline:3px solid var(--focus); outline-offset:3px }
+textarea,code,pre,.mono { font-family:Consolas,Menlo,monospace; font-variant-numeric:tabular-nums }
+textarea { display:block; width:100%; resize:vertical; font-size:14px; line-height:1.53; background:var(--editor); color:var(--code); padding:16px; border:1px solid var(--line); border-radius:var(--radius); min-height:132px; height:310px; tab-size:2 }
+details { margin-top:20px; border-top:1px solid var(--line); padding-top:12px }
+summary { font-size:14px; font-weight:600 }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:360px; overflow:auto; font-size:13px; margin-top:12px }
+.presets,.actions,.tools,.row { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+.row { justify-content:space-between }
+.actions { margin-top:12px }
+.actions button { flex:1 }
+#status { color:var(--focus); font:700 13px/1.6 Consolas,monospace; letter-spacing:.08em }
+#status[data-state="warn"] { color:var(--warn) }
+#chart { overflow-wrap:anywhere }
+#chart[data-state="empty"] { padding:27px 0; color:var(--warn) }
+#chart svg { width:100%; height:auto; display:block }
+#chart text { font-family:Consolas,"Microsoft YaHei",monospace }
+#metrics { font-variant-numeric:tabular-nums }
+#metrics small { display:block; color:var(--muted); font-size:13px; line-height:1.35 }
+#metrics strong { display:block; font-weight:650; overflow-wrap:anywhere }
+.hint { font-size:13px; color:var(--muted) }
+@media(max-width:580px){textarea{height:210px;font-size:16px}button{min-height:44px}}
+
+:root {
+  --page:#f9f6ee; --ink:#192d3b; --line:#cdc9bd; --muted:#5d655f;
+  --focus:#175b51; --on:#fff; --warn:#94441f; --editor:#fffefa; --code:#243744; --radius:5px;
+}
+main { max-width:1410px; margin:auto; padding:0 clamp(16px,4vw,54px) 32px }
+header { border-bottom:2px solid var(--ink); padding:19px 0 16px; gap:12px }
+.brand { gap:13px }
+.logo { display:grid; grid-template-columns:15px 15px; grid-template-rows:15px 15px; gap:2px }
+.logo i { background:#eeab83 }.logo i:first-child,.logo i:last-child { background:var(--focus) }
+h1,h2,.matrix strong,#metrics strong { font-family:Georgia,"Times New Roman","Songti SC",serif }
+h1 { font-size:clamp(1.3rem,2.3vw,2rem); letter-spacing:-.05em }
+h2 { font-size:clamp(1.5rem,2.2vw,2rem); line-height:1.15 }
+.presets button { border:0 }
+#language { border-radius:24px }
+main > .proof { display:grid; grid-template-columns:minmax(0,1fr) 312px; gap:clamp(24px,3vw,44px); align-items:start; padding-top:26px }
+aside { padding-left:24px; border-left:1px solid var(--line) }
+aside label { font-weight:650 }
+#input { margin-top:12px; height:348px; font-size:13px; line-height:1.44 }
+#metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; flex:1 }
+#metrics strong { font-size:29px; line-height:1.2 }
+#metrics div:last-child strong { color:var(--focus) }
+#metrics small { font-size:12px }
+#status { font-size:15px }
+#download { background:var(--ink); color:#fff }
+#format { padding:.68em .4em }
+#chart { margin-top:18px }
+.rules { border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:12px 0 }
+.rules button { border-radius:20px; min-height:36px; padding:.45em 1em }
+.rules strong { font-size:14px; font-weight:500 }
+section > .row { gap:12px }
+.work { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.98fr); gap:30px; margin-top:20px }
+table { border-collapse:collapse; width:100%; font-size:14px; text-align:left; font-variant-numeric:tabular-nums }
+th { font-weight:600; font-size:12px; color:var(--muted) }
+.metrics-table th,.metrics-table td { border-bottom:1px solid var(--line); padding:8px 3px; overflow-wrap:anywhere }
+.metrics-table th:last-child,.metrics-table td:last-child { text-align:right }
+.metrics-table td:last-child { color:var(--focus); font-weight:700 }
+.matrix { border-collapse:separate; border-spacing:5px; table-layout:fixed }
+.matrix th,.matrix td { text-align:center; font-size:13px }
+.matrix th:first-child { width:23%; text-align:left }
+.matrix td { padding:10px; background:#f6d6c0; border-radius:5px }
+.matrix .hit { background:#b9e2cd }
+.matrix strong { display:block; font-size:clamp(26px,2.8vw,40px); line-height:1.18 }
+.matrix abbr { font:600 14px/1 monospace; text-decoration:none }
+.witness { margin-top:11px; font-size:14px }
+.witness select { min-width:72px; padding:6px }
+.caution { background:#f4ddce; margin-top:19px; padding:24px; border-left:5px solid var(--warn) }
+.caution h2 { color:var(--warn); margin-bottom:12px }
+.caution p { margin-top:13px }
+.hint { margin-top:11px }
+footer { color:var(--muted); font-size:.83rem; border-top:1px solid var(--line); margin-top:28px; padding-top:16px }
+@media(max-width:1100px){main>.proof{grid-template-columns:1fr}aside{padding:0;border:0}#input{height:220px}}
+@media(max-width:900px){header.row{flex-wrap:wrap}.presets{order:3;width:100%}}
+@media(max-width:680px){
+  .work { grid-template-columns:1fr; gap:16px }
+  #metrics { flex:0 0 100% } #metrics strong{font-size:24px}
+  .rules strong {width:100%}.rules button{min-height:42px}
+  .presets button {font-size:13px;padding:8px}
+  .logo {grid-template-columns:11px 11px; grid-template-rows:11px 11px}
+  .brand {gap:5px} h1{font-size:1.22rem} #language{font-size:13px;padding:5px 11px}
+  #input{font-size:16px}.metrics-table td {font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="row">
+    <div class="brand tools"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>ConfusionRoundLens</h1></div>
+    <nav class="presets" aria-label="Examples">
+<button id="half_even"><span data-zh="五成双样例">Half-even ties</span></button>
+<button id="clean"><span data-zh="通过样例">Clean fixture</span></button>
+<button id="flagged"><span data-zh="复核样例">Flagged fixture</span></button>
+</nav>
+    <button id="language" aria-label="Switch language / 切换语言">简体中文</button>
+  </header>
+  <div class="proof">
+    <section>
+      <div class="row"><div id="metrics"></div> <span id="status" role="status" aria-live="polite"></span> <button id="download" disabled><span data-zh="下载 JSON">Download JSON</span></button></div>
+      <div id="chart"></div>
+      <details><summary><span data-zh="诊断 JSON">Diagnostic JSON</span></summary><pre id="output" tabindex="0"></pre></details>
+    </section>
+    <aside><label for="input"><span data-zh="输入 JSON">Input JSON</span></label>
+<textarea id="input" autocapitalize="off" spellcheck="false" aria-describedby="keyHelp"></textarea>
+<div class="actions">
+<button id="run"><span data-zh="分析">Analyze</span></button>
+<button id="format"><span data-zh="整理格式">Format JSON</span></button>
+</div>
+<p id="keyHelp" class="hint"><span data-zh="Ctrl 或 ⌘ + Enter 运行。编辑后清空旧报告。">Run with Ctrl or ⌘ + Enter. Edits clear old reports.</span></p></aside>
+  </div>
+  <footer data-zh="仅在本机运行。输入的指标应是固定位数的小数字符串。最多枚举 250000 个整数矩阵。">Offline. Enter metrics as fixed-decimal strings. Up to 250,000 integer candidates are checked.</footer>
+</main>
+
+<script>
+const fixtures={"clean": {"positive": 10, "negative": 10, "decimals": 2, "reported": {"precision": "0.80", "recall": "0.80", "f1": "0.80", "accuracy": "0.80"}}, "flagged": {"positive": 10, "negative": 10, "decimals": 2, "reported": {"precision": "0.80", "recall": "0.80", "f1": "0.95"}}};
 const int=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
 function analyze(d){
  const {positive:p,negative:n,decimals:dec,reported:t}=d;
@@ -21,40 +152,184 @@ function analyze(d){
  }}
  return {schema_version:1,ok:count>0,summary:{positive:p,negative:n,feasible_matrices:count},details:{examples:witnesses,minimum:lo,maximum:hi}};
 }
-function plot(r){
- if(!r.ok)return '<div style="padding:20px"><h2>Inconsistent metrics</h2><p>No integer confusion matrix satisfies the declared supports and rounding. Check support counts, averaging method, and decimal precision.</p></div>';
- let body='<text x="330" y="22" text-anchor="middle" fill="#aabed5" font-size="13">Predicted class</text><text x="250" y="48" text-anchor="middle" fill="#aabed5" font-size="13">Positive</text><text x="420" y="48" text-anchor="middle" fill="#aabed5" font-size="13">Negative</text>';
- const m=r.details.examples[0];
- for(const [j,row] of [["tp","fn"],["fp","tn"]].entries()){body+='<text x="135" y="'+(98+105*j)+'" text-anchor="end" fill="#aabed5" font-size="13">'+(j?"Negative":"Positive")+'</text>';row.forEach((k,i)=>{const x=170+170*i,y=60+105*j;body+='<rect x="'+x+'" y="'+y+'" width="160" height="95" rx="8" fill="'+(i===j?"#254c4c":"#513d42")+'"/><text x="'+(x+80)+'" y="'+(y+34)+'" text-anchor="middle" fill="#b8cede" font-size="12">'+k.toUpperCase()+'</text><text x="'+(x+80)+'" y="'+(y+72)+'" text-anchor="middle" fill="#eaf1fb" font-size="30">'+m[k]+'</text>';});}
- return '<svg viewBox="0 0 610 280" aria-label="First feasible confusion matrix">'+body+'</svg><small>First feasible matrix only. See JSON for ranges and alternatives.</small>';
+fixtures.half_even={"positive": 4, "negative": 4, "decimals": 1, "rounding": "half_even", "reported": {"recall": "0.2", "specificity": "0.8", "balanced_accuracy": "0.5", "iou": "0.2", "npv": "0.5"}};
+window.analyze = analyze;
+
+const byId = id => document.getElementById(id);
+const field = byId("input"), state = byId("status"), metrics = byId("metrics");
+const chart = byId("chart"), output = byId("output"), download = byId("download");
+let last = null, model = null, zh = false;
+const tr = (en,cn) => zh ? cn : en;
+const number = value => typeof value === "number" && !Number.isInteger(value) ? Number(value.toPrecision(6)) : value;
+function metric(label, value) {
+  const cell = document.createElement("div");
+  const key = document.createElement("small");
+  const stat = document.createElement("strong");
+  key.textContent = label;
+  stat.textContent = number(value);
+  cell.append(key, stat);
+  metrics.append(cell);
+}
+function invalidate(message, error = "") {
+  last = null;
+  download.disabled = true;
+  state.textContent = message;
+  state.dataset.state = "warn";
+  metrics.replaceChildren();
+  chart.dataset.state = "empty";
+  chart.textContent = error || tr("Run Analyze to refresh the preview.","点击分析以刷新预览。");
+  output.textContent = "";
+}
+function draw() {
+  metrics.replaceChildren();
+  chart.replaceChildren();
+  chart.dataset.state = "ready";
+  render(last, model);
+}
+function run() {
+  try {
+    model = JSON.parse(field.value);
+    last = analyze(model);
+    state.textContent = last.ok ? "PASS" : "REVIEW";
+    state.dataset.state = last.ok ? "ok" : "warn";
+    draw();
+    output.textContent = JSON.stringify(last, null, 2);
+    download.disabled = false;
+  } catch (error) {
+    invalidate("INVALID INPUT", error.message);
+  }
+}
+const presets = Object.keys(fixtures);
+function activate(key) {
+  for (const id of presets) byId(id).setAttribute("aria-pressed", String(id === key));
+}
+function applyInput(input, key = "") {
+  activate(key);
+  field.value = JSON.stringify(input, null, 2);
+  run();
+}
+for (const id of presets) byId(id).onclick = () => applyInput(fixtures[id], id);
+field.oninput = () => { activate(""); invalidate("EDITED · ANALYZE"); };
+field.onkeydown = event => {
+  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    run();
+  }
+};
+byId("run").onclick = run;
+byId("format").onclick = () => {
+  try { field.value = JSON.stringify(JSON.parse(field.value), null, 2); }
+  catch (error) { invalidate("INVALID INPUT", error.message); }
+};
+byId("language").onclick = () => {
+  zh = !zh;
+  document.documentElement.lang = tr("en","zh-CN");
+  byId("language").textContent = tr("简体中文","English");
+  for (const element of document.querySelectorAll("[data-zh]")) {
+    if (!element.dataset.en) element.dataset.en = element.textContent;
+    element.textContent = tr(element.dataset.en, element.dataset.zh);
+  }
+  if (last) draw();
+  else if (state.textContent === "EDITED · ANALYZE") invalidate("EDITED · ANALYZE");
+};
+download.onclick = () => {
+  if (!last) return;
+  const url = URL.createObjectURL(new Blob([output.textContent + "\n"], {type:"application/json"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "confusionroundlens.json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+function render(report,input) {
+  const {positive,negative,feasible_matrices:count} = report.summary;
+  const even = input.rounding === "half_even";
+  const mode = even ? "half_up" : "half_even";
+  const other = analyze({...input,rounding:mode}).summary.feasible_matrices;
+  metric(tr("Actual positives","实际正样本"), positive);
+  metric(tr("Actual negatives","实际负样本"), negative);
+  metric(tr("Feasible matrices","可行矩阵"), count);
+  chart.innerHTML = `
+    <div class="row rules">
+      <strong>${tr("Rounding rule","舍入规则")}</strong>
+      <div class="tools">
+        <button id="roundEven" aria-pressed="${even}">${tr("Half-even","五成双")} · ${even?count:other}</button>
+        <button id="roundUp" aria-pressed="${!even}">${tr("Half-up","五入")} · ${even?other:count}</button>
+      </div>
+      <span class="hint">${input.decimals} ${tr(input.decimals === 1 ? "decimal place" : "decimal places","位小数")}</span>
+    </div>`;
+  const change = (rounding,id) => {
+    applyInput({...input,rounding});
+    byId(id).focus({preventScroll:true});
+  };
+  byId("roundEven").onclick = () => change("half_even","roundEven");
+  byId("roundUp").onclick = () => change("half_up","roundUp");
+  const area = document.createElement("div");
+  chart.append(area);
+  if (!count) {
+    area.className = "caution";
+    area.innerHTML = `
+      <h2>${tr("No matrix fits","没有符合条件的矩阵")}</h2>
+      <p>${tr("No integer counts match every reported metric under this rule.","按此规则，没有一组整数计数能同时满足已报告的全部指标。")}</p>
+      <p>${other ? tr("Try the other rounding rule. Feasible matrices: ","请尝试另一种舍入规则。可行矩阵数为 ")+other : tr("Check supports, decimal places and averaging method.","请核对正负样本数、小数位数与平均方式。")}</p>`;
+    return;
+  }
+  const {examples,minimum,maximum} = report.details;
+  const labels = {
+    recall: tr("Recall","召回率"), precision:tr("Precision","精确率"), f1:"F1", accuracy:tr("Accuracy","准确率"),
+    specificity:tr("Specificity","特异度"), iou:"IoU", npv:tr("NPV","阴性预测值"),
+    balanced_accuracy:tr("Balanced accuracy","平衡准确率")
+  };
+  area.innerHTML = `
+    <div class="work">
+      <div>
+        <h2>${tr("Feasible counts","整数计数")}</h2>
+        <div id="matrix"></div>
+        <div class="row witness">
+          <label for="witness">${tr("View a feasible matrix","查看可行矩阵")}</label>
+          <select id="witness">${examples.map((_,i)=>`<option value="${i}">${i+1} / ${examples.length}</option>`).join("")}</select>
+        </div>
+        <p class="hint">${tr("Up to ten examples. Brackets show each cell’s range over all solutions.","最多展示十个样例。括号内为该单元格在所有解中的范围。")}</p>
+      </div>
+      <div>
+        <h2>${tr("Check the fractions","核对分数")}</h2>
+        <div id="fractions"></div>
+        <p class="hint">${tr("Each fraction rounds to the reported value using the selected rule.","每个分数按所选规则舍入后都与报告值相符。")}</p>
+      </div>
+    </div>`;
+
+  function drawWitness(index) {
+    const m = examples[index];
+    const {tp,fp,tn,fn} = m;
+    function cell(key) {
+      const range = minimum[key] === maximum[key] ? "" : ` [${minimum[key]}–${maximum[key]}]`;
+      return `<td class="${key==="tp"||key==="tn"?"hit":""}"><abbr>${key.toUpperCase()}</abbr><strong>${m[key]}</strong>${range}</td>`;
+    }
+    byId("matrix").innerHTML = `<table class="matrix">
+      <thead><tr><th>${tr("Actual","实际")}</th><th>${tr("Predicted +","预测正")}</th><th>${tr("Predicted −","预测负")}</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">${tr("Positive","正样本")}</th>${cell("tp")}${cell("fn")}</tr>
+        <tr><th scope="row">${tr("Negative","负样本")}</th>${cell("fp")}${cell("tn")}</tr>
+      </tbody></table>`;
+    const parts = {
+      precision:[tp,tp+fp], recall:[tp,positive], f1:[2*tp,2*tp+fp+fn], accuracy:[tp+tn,positive+negative],
+      specificity:[tn,negative], npv:[tn,tn+fn], iou:[tp,tp+fp+fn],
+      balanced_accuracy:[tp*negative+tn*positive,2*positive*negative]
+    };
+    byId("fractions").innerHTML = `<table class="metrics-table">
+      <thead><tr><th>${tr("Metric","指标")}</th><th>${tr("Fraction","分数")}</th><th>${tr("Reported","报告值")}</th></tr></thead>
+      <tbody>${Object.entries(input.reported).map(([key,text]) =>
+        `<tr><td>${labels[key]}</td><td><code>${parts[key].join("/")}</code></td><td>${text}</td></tr>`
+      ).join("")}</tbody></table>`;
+  }
+  byId("witness").onchange = event => drawWitness(Number(event.target.value));
+  drawWitness(0);
 }
 
-window.analyze=analyze;
-const field=document.getElementById("input"),status=document.getElementById("status"),metrics=document.getElementById("metrics"),chart=document.getElementById("chart"),output=document.getElementById("output");
-const download=document.getElementById("download");
-function invalidate(){
-    download.disabled=true;
-    status.textContent="EDITED · ANALYZE";
-    status.className="pill warn";
-    metrics.replaceChildren();
-    chart.textContent="";
-    output.textContent="";
-}
-field.addEventListener("input", invalidate);
-download.onclick=()=>{
-    if(download.disabled || !output.textContent) return;
-    const url=URL.createObjectURL(new Blob([output.textContent+"\n"],{type:"application/json"}));
-    const link=document.createElement("a");
-    link.href=url;
-    link.download="confusionroundlens.json";
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
-function run(){invalidate();try{const r=analyze(JSON.parse(field.value));status.textContent=r.ok?"PASS":"REVIEW";status.className=r.ok?"pill":"pill warn";metrics.replaceChildren();for(const [k,v] of Object.entries(r.summary)){const card=document.createElement("div");card.className="card";const label=document.createElement("small");label.textContent=k.replaceAll("_"," ");const val=document.createElement("b");val.textContent=typeof v==="number"?Number(v.toPrecision(5)):v;if(v===null)val.textContent="—";card.append(label,val);metrics.append(card);}chart.innerHTML=plot(r);output.textContent=JSON.stringify(r,null,2);download.disabled=false;}catch(e){status.className="pill warn";status.textContent="INVALID INPUT";metrics.replaceChildren();chart.textContent=e.message;output.textContent="";}}
-function load(k){field.value=JSON.stringify(fixtures[k],null,2);run();}
-fixtures.half_even={"positive": 4, "negative": 4, "decimals": 1, "rounding": "half_even", "reported": {"recall": "0.2", "specificity": "0.8", "balanced_accuracy": "0.5", "iou": "0.2", "npv": "0.5"}};
-document.getElementById("half_even").onclick=()=>load("half_even");
-document.getElementById("run").onclick=run;document.getElementById("clean").onclick=()=>load("clean");document.getElementById("flagged").onclick=()=>load("flagged");load("clean");
-</script></html>
+applyInput(fixtures.half_even, "half_even");
+</script>
+</body>
+</html>
