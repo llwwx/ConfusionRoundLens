@@ -12,6 +12,24 @@
 
 </div>
 
+## 一分钟上手 · 舍入规则会改变可行性
+
+正样本共 4 个，召回率 1/4 恰好等于 0.25。保留一位小数时，`"rounding":"half_even"` 得到 `"0.2"`，默认 `half_up` 得到 `"0.3"`。可在[演示](demo/index.html) 中选择 **Half-even ties**。
+
+在仓库根目录使用 Python 3.11+，无需安装。
+
+```bash
+python confusionroundlens.py examples/half_even.json --json
+```
+
+[完整输入](examples/half_even.json) · [完整报告](examples/half_even.report.json) · 退出码 `0` · `details.examples`
+
+```json
+[{"tp": 1, "fp": 1, "tn": 3, "fn": 3}]
+```
+
+`reported` 中填写固定小数位的字符串。新增 `specificity`（TN / 负样本数）、`npv`（TN / 预测为负的样本数）、`iou`（TP / (TP + FP + FN)）和 `balanced_accuracy`（未舍入的召回率与特异度的平均值）。所要求的任一指标无定义时排除该候选。舍入模式对全部指标生效，枚举上限仍为 250000 个矩阵。
+
 ## 为什么用 ConfusionRoundLens
 
 - 舍入后的 F1 与召回率矛盾。
@@ -44,7 +62,7 @@ confusionroundlens examples/flagged.json
 
 ## 工作原理
 
-给出 positive、negative 样本数及 0 到 6 位 decimals。reported 使用固定小数位的字符串。枚举整数混淆矩阵，按四舍五入逐项匹配，候选数上限 250000。
+给出 positive、negative 样本数及 0 到 6 位 decimals。reported 使用固定小数位的字符串。枚举整数混淆矩阵，默认按四舍五入逐项匹配，候选数上限 250000。
 
 ## 集成示例
 

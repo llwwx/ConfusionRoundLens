@@ -1,4 +1,4 @@
-"""Local-first project analysis and CLI."""
+"""Find integer confusion matrices consistent with rounded paper metrics."""
 
 from __future__ import annotations
 
@@ -51,6 +51,15 @@ PROJECT = "ConfusionRoundLens"
 TAGLINE = "Find integer confusion matrices consistent with rounded paper metrics."
 
 
+def _round_rate(numerator, denominator, scale, mode):
+    """Round a nonnegative rational to scaled integer units without binary floats."""
+    if not denominator:
+        return None
+    whole, rem = divmod(numerator * scale, denominator)
+    up = 2 * rem > denominator or (2 * rem == denominator and (mode == "half_up" or whole % 2 == 1))
+    return whole + int(up)
+
+
 def analyze(data, base_dir):
     import re
 
@@ -64,9 +73,22 @@ def analyze(data, base_dir):
         or (p + 1) * (n + 1) > 250000
         or not isinstance(target, dict)
         or not target
-        or target.keys() - {"precision", "recall", "f1", "accuracy"}
+        or target.keys()
+        - {
+            "precision",
+            "recall",
+            "f1",
+            "accuracy",
+            "specificity",
+            "npv",
+            "iou",
+            "balanced_accuracy",
+        }
     ):
         raise ValueError("invalid support or metric set")
+    mode = data.get("rounding", "half_up")
+    if mode not in ("half_up", "half_even"):
+        raise ValueError("rounding must be half_up or half_even")
     expected = {}
     for k, v in target.items():
         if not isinstance(v, str) or not re.fullmatch(
@@ -90,9 +112,13 @@ def analyze(data, base_dir):
                 "recall": (tp, p),
                 "f1": (2 * tp, 2 * tp + fp + fn),
                 "accuracy": (tp + tn, p + n),
+                "specificity": (tn, n),
+                "npv": (tn, tn + fn),
+                "iou": (tp, tp + fp + fn),
+                "balanced_accuracy": (tp * n + tn * p, 2 * p * n),
             }
             if any(
-                den == 0 or (2 * scale * nu + den) // (2 * den) != expected[k]
+                _round_rate(nu, den, scale, mode) != expected[k]
                 for k in expected
                 for nu, den in [parts[k]]
             ):
@@ -127,7 +153,7 @@ def main(argv=None):
             raise ValueError("input must be JSON object")
         result = analyze(data, ns.input.parent)
         rendered = json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2)
-    except (ValueError, KeyError, TypeError, OverflowError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, OverflowError, OSError, RecursionError) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     if ns.json:

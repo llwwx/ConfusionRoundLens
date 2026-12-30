@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "summary": {
+    "positive": 4,
+    "negative": 4,
+    "feasible_matrices": 1
+  },
+  "details": {
+    "examples": [
+      {
+        "tp": 1,
+        "fp": 1,
+        "tn": 3,
+        "fn": 3
+      }
+    ],
+    "minimum": {
+      "tp": 1,
+      "fp": 1,
+      "tn": 3,
+      "fn": 3
+    },
+    "maximum": {
+      "tp": 1,
+      "fp": 1,
+      "tn": 3,
+      "fn": 3
+    }
+  }
+}

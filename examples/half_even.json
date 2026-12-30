@@ -1,0 +1,13 @@
+{
+  "positive": 4,
+  "negative": 4,
+  "decimals": 1,
+  "rounding": "half_even",
+  "reported": {
+    "recall": "0.2",
+    "specificity": "0.8",
+    "balanced_accuracy": "0.5",
+    "iou": "0.2",
+    "npv": "0.5"
+  }
+}

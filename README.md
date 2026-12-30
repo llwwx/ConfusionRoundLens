@@ -12,6 +12,24 @@
 
 </div>
 
+## One minute · A different rounding rule changes feasibility
+
+With four positives, recall 1/4 is exactly 0.25. Reporting one decimal gives `"0.2"` under `"rounding":"half_even"` but `"0.3"` under the default `half_up`. Try **Half-even ties** in the [demo](demo/index.html).
+
+Run from the checkout with Python 3.11+. No install needed.
+
+```bash
+python confusionroundlens.py examples/half_even.json --json
+```
+
+[Input](examples/half_even.json) · [Full report](examples/half_even.report.json) · Exit `0` · `details.examples`
+
+```json
+[{"tp": 1, "fp": 1, "tn": 3, "fn": 3}]
+```
+
+Provide fixed-decimal strings in `reported`. Supported additions are `specificity` (TN / negatives), `npv` (TN / predicted negatives), `iou` (TP / (TP + FP + FN)) and `balanced_accuracy` (the mean of unrounded recall and specificity). Undefined requested rates eliminate a candidate. The rounding mode applies to every reported metric. The enumeration limit remains 250000 matrices.
+
 ## Why ConfusionRoundLens?
 
 - Rounded F1 conflicts with recall.
@@ -44,7 +62,7 @@ confusionroundlens examples/flagged.json
 
 ## How it works
 
-Enumerate feasible true positives and false positives given positive/negative support. Use exact integer rational half-up rounding to compare reported precision, recall, F1 and accuracy at a declared decimal precision. Show feasible count range or prove no solution under the protocol.
+Enumerate feasible true positives and false positives given positive/negative support. Use exact integer arithmetic with half-up rounding by default to compare reported precision, recall, F1 and accuracy at a declared decimal precision. Show feasible count range or prove no solution under the protocol.
 
 ## Integration
 
@@ -123,7 +141,7 @@ Use `--json` for structured output, `--version` for the installed version and `-
 
 ## Scope and limits
 
-Binary single-split unweighted metrics only, half-up (not banker's rounding). A feasible matrix is not proof of the paper's actual matrix.
+Binary single-split unweighted metrics only. Choose the rounding convention used by the original report. A feasible matrix is not proof of the paper's actual matrix.
 
 ## Development
 
