@@ -62,7 +62,7 @@ confusionroundlens examples/flagged.json
 
 ## 工作原理
 
-给出 positive、negative 样本数及 0 到 6 位 decimals。reported 使用固定小数位的字符串。枚举整数混淆矩阵，默认按四舍五入逐项匹配，候选数上限 250000。
+按正负样本数枚举真阳性和假阳性计数。逐项用精确整数运算和选定的舍入规则核对指标。分母为零的指标无法匹配报告值。结果给出可行矩阵数量、各计数的范围与最多十个示例。
 
 ## 集成示例
 
@@ -104,7 +104,7 @@ confusionroundlens examples/clean.json --json > report.json
 
 ## 输入与输出
 
-输入为 UTF-8 JSON 对象。各字段的约束见上方工作原理。
+`positive` 和 `negative` 为非负整数，和必须大于零，且 `(positive + 1) × (negative + 1) ≤ 250000`。`decimals` 取 0 至 6。`reported` 至少提供 `precision`、`recall`、`f1`、`accuracy`、`specificity`、`npv`、`iou` 或 `balanced_accuracy` 中的一项。各值均须为 [0, 1] 范围内的数字字符串，小数位数与声明严格一致。
 
 下表列出 [clean.json](examples/clean.json) 和 [flagged.json](examples/flagged.json) 的字段。括号内为集合大小，横线表示该样例未提供此字段。
 
@@ -141,7 +141,7 @@ confusionroundlens [-h] [--version] [--json] input
 
 ## 适用范围与限制
 
-仅适用单次二分类评估，可行解不代表原始记录。
+仅适用于单次划分、未加权的二分类指标。请让 `rounding` 与原报告一致，选择 `half_up`（默认，逢半进位）或 `half_even`（逢半取偶）。可行解不能证明原始观测记录就是如此。
 
 ## 开发验证
 

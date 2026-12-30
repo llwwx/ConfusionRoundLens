@@ -62,7 +62,7 @@ confusionroundlens examples/flagged.json
 
 ## How it works
 
-Enumerate feasible true positives and false positives given positive/negative support. Use exact integer arithmetic with half-up rounding by default to compare reported precision, recall, F1 and accuracy at a declared decimal precision. Show feasible count range or prove no solution under the protocol.
+Enumerate true-positive and false-positive counts consistent with the supports. Compare each reported rate using exact integer arithmetic and the selected rounding rule. An undefined denominator cannot match a reported rate. The result gives the number of feasible matrices, count ranges and up to ten examples.
 
 ## Integration
 
@@ -104,7 +104,7 @@ confusionroundlens examples/clean.json --json > report.json
 
 ## Input and output
 
-positive/negative support integers, product (P+1)*(N+1)<=250000; decimals 0–6; reported metric map with decimal strings in [0,1] and exactly declared decimals. Undefined denominators never match a reported metric.
+`positive` and `negative` are nonnegative integers with a positive sum and `(positive + 1) × (negative + 1) ≤ 250000`. Set `decimals` from 0 to 6. In `reported`, supply at least one of `precision`, `recall`, `f1`, `accuracy`, `specificity`, `npv`, `iou` or `balanced_accuracy`. Each value must be a string in [0, 1] with exactly that many decimal places.
 
 The table describes [clean.json](examples/clean.json) and [flagged.json](examples/flagged.json). Counts in parentheses give collection sizes. A dash marks an omitted field.
 
@@ -141,7 +141,7 @@ Use `--json` for structured output, `--version` for the installed version and `-
 
 ## Scope and limits
 
-Binary single-split unweighted metrics only. Choose the rounding convention used by the original report. A feasible matrix is not proof of the paper's actual matrix.
+Use unweighted binary metrics from a single split. Match the original `rounding` convention, either `half_up` (default) or `half_even`. Feasibility alone cannot identify the original observations.
 
 ## Development
 
